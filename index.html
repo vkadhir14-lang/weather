@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Weather</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <div class="brand">Weather</div>
+        <div class="controls">
+          <div class="search" style="position:relative">
+            <input id="search-input" type="text" placeholder="Search city…" aria-label="City name" autocomplete="off" />
+            <button id="search-btn" title="Search">Search</button>
+            <div id="suggest" class="suggest" role="listbox" aria-label="Suggestions"></div>
+          </div>
+          <button id="geo-btn" class="secondary" title="Use my location">Use Location</button>
+          <div class="toggle" role="group" aria-label="Units">
+            <button id="unit-c" class="chip active" data-unit="c">°C</button>
+            <button id="unit-f" class="chip" data-unit="f">°F</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="tiles">
+          <div class="tile glass span-2" id="tile-temp">
+            <div class="tile-head">Temperature</div>
+            <div class="tile-body">
+              <div class="temp-readout">
+                <div id="tile-temp-value" class="temp-big">—</div>
+                <div class="sub" id="tile-feels">—</div>
+              </div>
+              <div class="tile-range">
+                <div class="sub" id="tile-high-low">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tile glass" id="tile-precip">
+            <div class="tile-head">Precipitation</div>
+            <div class="tile-body numbers">
+              <div id="precip-total" class="big">—</div>
+              <div class="sub">Total rain for today</div>
+            </div>
+          </div>
+
+          <div class="tile glass" id="tile-wind">
+            <div class="tile-head">Wind</div>
+            <div class="tile-body">
+              <div class="dial">
+                <div id="wind-dir" class="dial-arrow"></div>
+                <div class="dial-face">N</div>
+              </div>
+              <div class="tile-metric">
+                <div id="wind-speed-lg" class="big">—</div>
+                <div id="wind-from" class="sub">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tile glass" id="tile-sun">
+            <div class="tile-head">Sunrise & sunset</div>
+            <div class="tile-body">
+              <canvas id="sun-arc" width="340" height="90" style="width:100%;height:90px"></canvas>
+              <div class="tile-row">
+                <span>🌅 <strong id="sunrise-2">—</strong></span>
+                <span>🌇 <strong id="sunset-2">—</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="tile glass" id="tile-uv">
+            <div class="tile-head">UV index</div>
+            <div class="tile-body center">
+              <div class="badge" id="uv-badge">—</div>
+              <div id="uv-label" class="sub">—</div>
+            </div>
+          </div>
+
+          <div class="tile glass" id="tile-visibility">
+            <div class="tile-head">Visibility</div>
+            <div class="tile-body center">
+              <div class="badge lilac" id="vis-value">—</div>
+              <div class="sub">—</div>
+            </div>
+          </div>
+
+          <div class="tile glass" id="tile-aqi">
+            <div class="tile-head">Air quality</div>
+            <div class="tile-body numbers">
+              <div id="aqi-value" class="big">—</div>
+              <div id="aqi-label" class="sub">—</div>
+              <div id="aqi-band" style="height:6px;border-radius:8px;background:linear-gradient(90deg,#22c55e 16%,#eab308 33%,#f97316 50%,#ef4444 66%,#7e22ce 83%,#6b7280 100%);opacity:.8;"></div>
+            </div>
+          </div>
+
+          <div class="tile glass" id="tile-humidity">
+            <div class="tile-head">Humidity</div>
+            <div class="tile-body numbers">
+              <div id="hum-value" class="big">—</div>
+              <div class="sub">Dew point <strong id="dewpoint">—</strong></div>
+            </div>
+          </div>
+
+          <div class="tile glass" id="tile-pressure">
+            <div class="tile-head">Pressure</div>
+            <div class="tile-body center">
+              <div class="badge ring" id="pressure">—</div>
+              <div class="sub" id="pressure-unit">—</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card glass" id="yesterday-card">
+          <div style="display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="icon" id="yday-icon" aria-hidden="true">⛅</div>
+              <div>
+                <div style="font-weight:800">Yesterday</div>
+                <div id="yday-desc" class="desc">—</div>
+              </div>
+            </div>
+            <div class="day-temps">
+              <span id="yday-tmax" class="tmax">—</span>
+              <span id="yday-tmin" class="tmin">—</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="current card glass" id="current-card">
+          <div class="current-left">
+            <div class="icon" id="current-icon" aria-hidden="true">☀️</div>
+            <div class="temp">
+              <span id="current-temp" class="value">–</span>
+              <span class="unit" id="current-unit">°C</span>
+            </div>
+            <div class="desc" id="current-desc">Loading…</div>
+            <div class="place-time">
+              <span id="location-name">—</span>
+              <span id="local-time">—</span>
+            </div>
+          </div>
+          <div class="current-right">
+            <ul class="metrics">
+              <li><span>Feels like</span><strong id="feels-like">—</strong></li>
+              <li><span>Humidity</span><strong id="humidity">—</strong></li>
+              <li><span>Wind</span><strong id="wind">—</strong></li>
+            </ul>
+            <ul class="extras">
+              <li><span>Sunrise</span><strong id="sunrise">—</strong></li>
+              <li><span>Sunset</span><strong id="sunset">—</strong></li>
+              <li><span>Precipitation</span><strong id="precip">—</strong></li>
+              <li><span>UV index</span><strong id="uv">—</strong></li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="card glass" id="hourly-card">
+          <div class="h-head">Hourly forecast</div>
+          <div id="hourly-row" class="hourly-row"></div>
+        </section>
+
+        <section class="forecast" id="forecast">
+          <!-- Forecast cards will be injected here -->
+        </section>
+      </main>
+
+      <footer class="foot">
+        <span>Powered by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer noopener">Open‑Meteo</a></span>
+      </footer>
+    </div>
+
+    <template id="forecast-item">
+      <div class="day card glass">
+        <div class="day-name">Mon</div>
+        <div class="day-icon" aria-hidden="true">⛅</div>
+        <div class="day-temps">
+          <span class="tmax">—</span>
+          <span class="tmin">—</span>
+        </div>
+        <div class="day-desc">—</div>
+      </div>
+    </template>
+
+    <script src="app.js" type="module"></script>
+  </body>
+  </html>
